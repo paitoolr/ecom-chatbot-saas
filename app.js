@@ -28,9 +28,10 @@ let customers = [
         ],
         quickQueries: [
             "สั่งซื้อแท่นชาร์จไร้สาย 1 ชิ้น",
+            "แจ้งโอนสลิป รหัส K-9281 (สลิปจริง)",
+            "แจ้งโอนสลิป รหัส FAKE-002 (สลิปปลอม)",
             "ยังมีสต็อกอยู่กี่ชิ้นครับ?",
-            "ขอลดราคา มีคูปองอะไรบ้าง?",
-            "ส่งข้อความทักทายสวัสดี"
+            "ขอลดราคา มีคูปองอะไรบ้าง?"
         ]
     },
     { 
@@ -357,6 +358,59 @@ function processMockResponse(text, activeCust) {
     let isOrder = false;
     let orderDetail = null;
     
+    // Intercept payment verification queries
+    if (lowerText.includes("แจ้งโอน") || lowerText.includes("สลิป") || lowerText.includes("k-") || lowerText.includes("fake-")) {
+        const refMatch = text.match(/รหัส\s+([A-Z0-9-]+)/i) || text.match(/([K|FAKE]-[A-Z0-9]+)/i);
+        const refNo = refMatch ? refMatch[1] : "K-UNKNOWN";
+        
+        const pendingOrder = orders.find(o => o.customer === activeCust.name && o.status === "pending_payment");
+        
+        if (!pendingOrder) {
+            activeCust.messages.push({ 
+                sender: "bot", 
+                text: `ไม่พบยอดคำสั่งซื้อที่รอชำระเงินของคุณในระบบครับ กรุณาพิมพ์สั่งซื้อสินค้าก่อนครับ` 
+            });
+            renderChatMessages();
+            return;
+        }
+
+        showBotTyping(true);
+        fetch('/api/verify-slip', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ refNo: refNo, expectedAmount: pendingOrder.total })
+        })
+        .then(res => res.json())
+        .then(data => {
+            showBotTyping(false);
+            if (data.success) {
+                pendingOrder.status = "confirmed";
+                renderDashboard();
+                renderOrdersTable();
+                
+                activeCust.messages.push({
+                    sender: "bot",
+                    text: `🎉 *[ตรวจสอบสลิปสำเร็จ]*\nได้รับยอดเงินโอน ฿${data.transaction.amount} บาท (รหัสสลิป: ${data.transaction.refNo}) เรียบร้อยแล้วครับ!\n\nบอท AI ยืนยันยอดโอนสำเร็จ ออเดอร์ของท่านเตรียมพร้อมสำหรับการจัดส่งแล้ว ขอบคุณมากครับ! 🙏`
+                });
+            } else {
+                activeCust.messages.push({
+                    sender: "bot",
+                    text: `❌ *[สลิปไม่ถูกต้อง]*\nการตรวจสอบล้มเหลว: ${data.error || 'ข้อมูลสลิปไม่ถูกต้อง'}\nกรุณาใช้สลิปโอนเงินที่ถูกต้องแจ้งเข้ามาอีกครั้งครับ`
+                });
+            }
+            renderChatMessages();
+        })
+        .catch(err => {
+            showBotTyping(false);
+            activeCust.messages.push({
+                sender: "bot",
+                text: `⚠️ ระบบตรวจสอบสลิปเกิดข้อผิดพลาด: ${err.message}`
+            });
+            renderChatMessages();
+        });
+        return;
+    }
+
     // Find matching products in user query
     let matchedProd = null;
     products.forEach(p => {
@@ -369,7 +423,6 @@ function processMockResponse(text, activeCust) {
     if (lowerText.includes("สั่งซื้อ") || lowerText.includes("รับชิ้นนี้") || lowerText.includes("ซื้อ") || lowerText.includes("โอน")) {
         if (matchedProd) {
             if (matchedProd.stock > 0) {
-                // Determine qty (default 1)
                 let qty = 1;
                 let numMatch = lowerText.match(/\d+/);
                 if (numMatch) {
@@ -384,7 +437,7 @@ function processMockResponse(text, activeCust) {
                         total: matchedProd.price * qty,
                         prodId: matchedProd.id
                     };
-                    replyText = `บอท AI ได้ทำการสร้างใบสั่งซื้อสินค้าในระบบอัตโนมัติให้แล้วครับคุณ ${activeCust.name} รบกวนชำระเงินและแจ้งสลิปการโอนผ่านหน้านี้ได้เลยครับ ขอบคุณครับ!`;
+                    replyText = `บอท AI ได้ทำการสร้างใบสั่งซื้อสินค้าในระบบอัตโนมัติให้แล้วครับคุณ ${activeCust.name} รบกวนชำระเงินและแจ้งสลิปกลับโดยระบุ 'แจ้งโอนสลิป รหัส K-9281' ได้เลยครับ ขอบคุณครับ!`;
                 } else {
                     replyText = `ขออภัยครับคุณ ${activeCust.name} สินค้า ${matchedProd.name} ในคลังเหลือเพียง ${matchedProd.stock} ชิ้น ไม่พอสำหรับจำนวนที่สั่งเข้ามาครับ`;
                 }
@@ -444,7 +497,7 @@ function processMockResponse(text, activeCust) {
             product: orderDetail.product,
             qty: orderDetail.qty,
             total: orderDetail.total,
-            status: "confirmed",
+            status: "pending_payment",
             time: timeStr
         };
         orders.unshift(newOrder); // Add to beginning
@@ -590,6 +643,9 @@ function renderOrdersTable() {
     tbody.innerHTML = '';
     
     orders.forEach(o => {
+        const statusClass = o.status === 'confirmed' ? 'confirmed' : 'pending';
+        const statusText = o.status === 'confirmed' ? 'ชำระเงินเรียบร้อย' : 'รอการชำระเงิน';
+        
         const row = `
             <tr>
                 <td style="font-family: monospace; font-weight:700; color:var(--secondary);">${o.id}</td>
@@ -597,7 +653,7 @@ function renderOrdersTable() {
                 <td>${o.product}</td>
                 <td style="font-weight: 700;">${o.qty}</td>
                 <td style="font-weight: 700; color: var(--primary);">฿${o.total.toLocaleString()}</td>
-                <td><span class="badge-status confirmed">ชำระเงินเรียบร้อย</span></td>
+                <td><span class="badge-status ${statusClass}">${statusText}</span></td>
                 <td style="color: var(--text-muted); font-size: 0.85rem;">${o.time}</td>
             </tr>
         `;
