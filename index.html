@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-commerce AI Chatbot Dashboard - กองสุข Empire</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- 🧭 Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                </svg>
+            </div>
+            <div>
+                <h2>ออโต้บอท AI</h2>
+                <span>E-COMMERCE</span>
+            </div>
+        </div>
+
+        <ul class="menu-list">
+            <li class="menu-item active" onclick="switchTab('dashboard', this)">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/>
+                </svg>
+                ภาพรวมระบบ
+            </li>
+            <li class="menu-item" onclick="switchTab('chat', this)">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 2H4c-1.1 0-1.99.9-1.99 2L2 22l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 9h12v2H6V9zm8 5H6v-2h8v2zm4-6H6V6h12v2z"/>
+                </svg>
+                แชทลูกค้าจำลอง
+            </li>
+            <li class="menu-item" onclick="switchTab('inventory', this)">
+                <svg viewBox="0 0 24 24">
+                    <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 12H4v-4h8v4zm8 0h-6v-4h6v4zm0-6H4V6h16v4z"/>
+                </svg>
+                คลังสินค้า
+            </li>
+            <li class="menu-item" onclick="switchTab('orders', this)">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19 3h-4.18C14.4 1.84 13.3 1 12 1c-1.3 0-2.4.84-2.82 2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm2 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
+                </svg>
+                รายการสั่งซื้อ
+            </li>
+            <li class="menu-item" onclick="switchTab('settings', this)">
+                <svg viewBox="0 0 24 24">
+                    <path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/>
+                </svg>
+                ตั้งค่า AI บอท
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="user-avatar">A</div>
+            <div class="user-info">
+                <h4>ผู้ดูแลร้านค้า</h4>
+                <p>ระดับสิทธิ์: แอดมิน</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 🖥️ Main Workspace -->
+    <div class="main-content">
+        <!-- 頂 Header -->
+        <div class="top-bar">
+            <div class="page-title">
+                <h1 id="current-tab-title">ภาพรวมระบบแดชบอร์ด</h1>
+            </div>
+            <div class="system-status">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span>ระบบบอทตอบรับ: ออนไลน์</span>
+                </div>
+                <button class="btn-premium">⚡ สิทธิ์การใช้งาน: พรีเมียม</button>
+            </div>
+        </div>
+
+        <!-- 📁 Tab Content Containers -->
+        <div class="tab-container">
+
+            <!-- 📊 Tab 1: Dashboard -->
+            <div id="tab-dashboard" class="tab-pane active">
+                <div class="dashboard-grid">
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">รายได้ยอดขายสะสม</span>
+                            <div class="stat-icon">฿</div>
+                        </div>
+                        <div class="stat-value" id="dash-revenue">฿3,790</div>
+                        <div class="stat-change">▲ +12.5% สัปดาห์นี้</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">คำสั่งซื้อปิดขายโดยบอท</span>
+                            <div class="stat-icon purple">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                    <path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.9 2 1.99 2 2-.9 2-2-.9-2-2-2z"/>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="stat-value" id="dash-orders">4 รายการ</div>
+                        <div class="stat-change">▲ +4 ออเดอร์ใหม่วันนี้</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">อัตราการปิดการขาย (CR)</span>
+                            <div class="stat-icon green">%</div>
+                        </div>
+                        <div class="stat-value" id="dash-cr">80.0%</div>
+                        <div class="stat-change">▲ สูงกว่าค่าเฉลี่ย 8%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <span class="stat-title">จำนวนลูกค้าที่แชทสะสม</span>
+                            <div class="stat-icon">💬</div>
+                        </div>
+                        <div class="stat-value" id="dash-customers">5 ราย</div>
+                        <div class="stat-change">▲ มีกิจกรรมหนาแน่น</div>
+                    </div>
+                </div>
+
+                <div class="dashboard-details">
+                    <!-- Graph -->
+                    <div class="chart-card">
+                        <div class="card-title">
+                            สถิติปิดออเดอร์รายวัน
+                            <span style="font-size: 0.8rem; color: var(--text-muted);">อัปเดตเรียลไทม์</span>
+                        </div>
+                        <div class="chart-container" id="dashboard-chart">
+                            <!-- Bars will be generated/updated via app.js -->
+                        </div>
+                    </div>
+
+                    <!-- List of Recent Chats/Activity -->
+                    <div class="list-card">
+                        <div class="card-title">ลูกค้าที่มีความเคลื่อนไหวล่าสุด</div>
+                        <div class="activity-list" id="dashboard-recent-activity">
+                            <!-- Activities populated by app.js -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 💬 Tab 2: Live Chat -->
+            <div id="tab-chat" class="tab-pane">
+                <div class="chat-layout">
+                    <!-- Chat Sessions List (Left) -->
+                    <div class="chat-sessions">
+                        <div class="sessions-header">
+                            <h3>เซสชันแชททั้งหมด</h3>
+                        </div>
+                        <div class="session-list" id="chat-session-list">
+                            <!-- Session Items will be populated by app.js -->
+                        </div>
+                    </div>
+
+                    <!-- Chat Window (Right) -->
+                    <div class="chat-window">
+                        <!-- Simulated customer quick inputs -->
+                        <div class="simulator-panel" id="simulator-actions">
+                            <span style="font-size: 0.75rem; color: var(--text-muted); align-self: center; margin-right: 0.5rem; font-weight:600;">จำลองคำถามลูกค้า:</span>
+                            <!-- Buttons generated by app.js -->
+                        </div>
+
+                        <div class="chat-header">
+                            <div class="chat-user-details">
+                                <div class="session-avatar online" id="active-chat-avatar">ส</div>
+                                <div>
+                                    <h4 id="active-chat-name">คุณ สอง รู้แผน</h4>
+                                    <span class="chat-user-status">กำลังพูดคุยกับ <span class="bot-tag">AI Assistant</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="chat-body" id="chat-message-box">
+                            <!-- Message Bubbles populated by app.js -->
+                        </div>
+
+                        <!-- Typing Indicator -->
+                        <div class="typing-indicator" id="chat-typing">
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                            <div class="typing-dot"></div>
+                        </div>
+
+                        <div class="chat-footer">
+                            <input type="text" class="message-input" id="chat-input" placeholder="พิมพ์ถามตอบลูกค้า..." onkeydown="if(event.key === 'Enter') handleAdminSend()">
+                            <button class="btn-send" onclick="handleAdminSend()">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 📦 Tab 3: Inventory -->
+            <div id="tab-inventory" class="tab-pane">
+                <div class="inventory-header">
+                    <h2>ตารางจัดการคลังสินค้า</h2>
+                    <button class="btn-add-product" onclick="addNewProduct()">+ เพิ่มสินค้าใหม่</button>
+                </div>
+                <div class="products-table-container">
+                    <table class="table-premium">
+                        <thead>
+                            <tr>
+                                <th>รหัสสินค้า</th>
+                                <th>ชื่อสินค้า</th>
+                                <th>ราคาขาย (บาท)</th>
+                                <th>สต็อกสินค้า</th>
+                                <th>สถานะคลัง</th>
+                                <th>การจัดการ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body">
+                            <!-- Rows populated by app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 🧾 Tab 4: Orders -->
+            <div id="tab-orders" class="tab-pane">
+                <div class="inventory-header">
+                    <h2>ตารางคำสั่งซื้อจาก AI Chatbot</h2>
+                </div>
+                <div class="products-table-container">
+                    <table class="table-premium">
+                        <thead>
+                            <tr>
+                                <th>รหัสออเดอร์</th>
+                                <th>ชื่อลูกค้า</th>
+                                <th>สินค้าที่สั่งซื้อ</th>
+                                <th>จำนวน</th>
+                                <th>ยอดรวมทั้งหมด</th>
+                                <th>สถานะออเดอร์</th>
+                                <th>วันเวลาที่สั่ง</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orders-table-body">
+                            <!-- Rows populated by app.js -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ⚙️ Tab 5: Bot Settings -->
+            <div id="tab-settings" class="tab-pane">
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <div class="card-title">ปรับแต่งพฤติกรรมและการทำงานของบอท AI</div>
+                        
+                        <div class="form-group">
+                            <label for="system-prompt">ระบบคิดและ Prompt หลัก (System Prompt)</label>
+                            <textarea id="system-prompt">คุณคือผู้ช่วยปิดการขายอัจฉริยะภาษาไทยประจำร้านค้าอีคอมเมิร์ซ คอยตอบคำถามเกี่ยวกับราคาสินค้า รายละเอียดสินค้า และเช็คสต็อกสินค้าให้ลูกค้าอย่างเป็นกันเองและกระชับ
+
+เมื่อลูกค้าแสดงความสนใจสั่งซื้อสินค้า เช่น คำว่า "รับชิ้นนี้", "สั่งซื้อ", "โอนเลย" หรือคำที่ระบุเจตจำนงซื้อ ให้สร้างออเดอร์ทันทีโดยตอบคำว่า [ORDER_CONFIRMED] ตามด้วยรายละเอียดออเดอร์นั้นๆ</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="model-provider">โหมดและแหล่งเชื่อมโยง AI</label>
+                            <select id="model-provider" onchange="toggleApiConfig()">
+                                <option value="mock">ระบบวิเคราะห์วิชวลจำลองอัจฉริยะ (Mock NLP Mode)</option>
+                                <option value="cloudflare">เชื่อมต่อผ่าน Cloudflare Pages Functions (/api/analyze)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" id="api-key-group" style="display: none;">
+                            <label for="api-endpoint">URL เชื่อมต่อ API หลังบ้าน</label>
+                            <input type="text" id="api-endpoint" value="/api/analyze">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="response-delay">ความเร็วการจำลองตอบกลับ (วินาที)</label>
+                            <select id="response-delay">
+                                <option value="1">1 วินาที (เร็วพิเศษ)</option>
+                                <option value="2" selected>2 วินาที (สมจริง)</option>
+                                <option value="4">4 วินาที (ค่อนข้างจริง)</option>
+                            </select>
+                        </div>
+
+                        <button class="btn-save-settings" onclick="saveSettings()">💾 บันทึกการตั้งค่า</button>
+                    </div>
+
+                    <div class="settings-card">
+                        <div class="card-title" style="color: var(--secondary);">แนวทางการคุยกับ AI บอท</div>
+                        <p style="font-size: 0.875rem; line-height: 1.6; color: var(--text-muted); margin-bottom: 1rem;">
+                            บอทนี้ถูกโปรแกรมให้จำลองการทำ **Conversational Commerce** อย่างครบวงจร:
+                        </p>
+                        <ul style="font-size: 0.85rem; color: var(--text-muted); padding-left: 1.25rem; display:flex; flex-direction:column; gap:0.5rem; line-height:1.5;">
+                            <li>หากลูกค้าถามว่า <strong style="color:white;">"มีสินค้าตัวไหนแนะนำบ้าง?"</strong> บอทจะนำรายชื่อสินค้าทั้งหมดมาแนะนำ</li>
+                            <li>หากถามราคา เช่น <strong style="color:white;">"เสื้อยืดราคาเท่าไร?"</strong> บอทจะค้นหาในคลังและบอกราคาอย่างแม่นยำ</li>
+                            <li>หากขอซื้อสินค้า เช่น <strong style="color:white;">"สั่งกระเป๋าเป้ 1 ชิ้น"</strong> บอทจะทำการยืนยันออเดอร์ ลดสต็อก และบันทึกคำสั่งซื้อทันที</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Script file -->
+    <script src="app.js"></script>
+</body>
+</html>
